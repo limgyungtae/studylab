@@ -186,7 +186,9 @@
     return h("a", { class: "card", href },
       poster,
       h("span", { class: "body" },
-        h("span", { class: "meta" }, h("span", { class: "tag" }, d.category), catName(d.category), d.added ? h("span", { class: "mono", style: "margin-left:auto" }, d.added) : null),
+        h("span", { class: "meta" }, h("span", { class: "tag" }, d.category), catName(d.category),
+          d.reviewed === false ? h("span", { class: "chip-review", title: "자동으로 만들어져 아직 내용 검토 전입니다" }, "검토 전") : null,
+          d.added ? h("span", { class: "mono", style: "margin-left:auto" }, d.added) : null),
         h("span", { class: "card-t" }, d.title),
         h("span", { class: "card-p" }, d.summary || ""),
         d.tags && d.tags.length ? h("span", { class: "tags" }, d.tags.map((t) => "#" + t).join("  ")) : null));

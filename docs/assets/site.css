@@ -284,6 +284,46 @@ h1, h2, h3 { text-wrap: balance; }
 .table-wrap td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .refs { font-size: 13px; color: var(--ink-2); }
 
+/* Request call-out and review state */
+.callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.callout > div:first-child { flex: 1 1 320px; min-width: 0; }
+.callout p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); max-width: 70ch; }
+.callout-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chip-review::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.review-note {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
 /* Footer */
 .site-foot { border-top: 1px solid var(--line); background: var(--paper); }
 .site-foot .wrap { padding-block: 20px 28px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }

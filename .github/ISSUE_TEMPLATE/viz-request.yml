@@ -1,0 +1,47 @@
+name: 시각화 요청
+description: 글로는 이해하기 어려운 공정안전 장면을 애니메이션으로 만들어 달라고 요청합니다.
+title: "[시각화 요청] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        보고 싶은 장면을 적어 주세요. 요청 내용은 누구나 볼 수 있으니 개인정보나 회사 내부 정보는 적지 마세요.
+        요청은 매일 아침 확인해 차례로 만들고, 만들어지면 사이트에 '검토 전' 표시와 함께 올라옵니다.
+  - type: textarea
+    id: scene
+    attributes:
+      label: 보고 싶은 장면
+      description: 어떤 설비에서 무엇이 어떻게 일어나는 과정을 보고 싶은지 적어 주세요.
+      placeholder: 예) BLEVE가 일어나는 과정을 탱크 단면으로 보여 주세요.
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 분야
+      options:
+        - 잘 모르겠음 (알아서 분류)
+        - PSM · 공정안전관리
+        - RA · 위험성평가
+        - FE · 화재·폭발
+        - EX · 방폭·정전기
+        - RX · 반응·물질 위험
+        - EQ · 화학설비·안전장치
+        - DS · 누출·확산·피해예측
+        - SM · 안전관리·인간공학
+        - LAW · 안전 법령
+        - CASE · 사고사례
+        - BIZ · 기업진단·지도
+    validations:
+      required: true
+  - type: textarea
+    id: confusing
+    attributes:
+      label: 헷갈리는 점 (선택)
+      description: 글로 읽을 때 이해가 안 됐던 부분을 적어 주면 그 부분을 중심으로 만듭니다.
+  - type: input
+    id: exam
+    attributes:
+      label: 관련 시험 주제 (선택)
+      description: 기출 문제 원문 대신 주제만 적어 주세요.
+      placeholder: 예) 정전기 방전 에너지 계산

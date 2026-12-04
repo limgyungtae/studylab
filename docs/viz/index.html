@@ -33,6 +33,16 @@
     <p class="eyebrow">Visualizations</p>
     <h1 class="page-h">시각화</h1>
     <p class="lede">장면마다 재생, 일시정지, 단계 이동, 속도 조절을 할 수 있습니다. 분야를 골라 보세요.</p>
+    <div class="callout">
+      <div>
+        <strong>보고 싶은 장면이 있나요?</strong>
+        <p>요청을 남기면 매일 아침 확인해 차례로 만듭니다. 새로 만든 시각화는 '검토 전' 표시와 함께 올라오고, 내용을 확인한 뒤 표시를 뗍니다. 요청을 남기려면 GitHub 계정이 필요합니다.</p>
+      </div>
+      <div class="callout-actions">
+        <a class="btn primary" href="https://github.com/limgyungtae/studylab/issues/new?template=viz-request.yml" target="_blank" rel="noopener">시각화 요청하기 ↗</a>
+        <a class="btn ghost" href="https://github.com/limgyungtae/studylab/issues" target="_blank" rel="noopener">요청 현황 ↗</a>
+      </div>
+    </div>
     <div class="section">
       <div class="cats" id="cats" role="group" aria-label="분야"></div>
       <div class="cards" id="cards"></div>
@@ -42,6 +52,7 @@
     <div class="backbar">
       <a class="btn ghost" href="./" id="back">← 시각화 목록</a>
       <span class="tag" id="play-cat"></span>
+      <span class="chip-review" id="play-review" title="자동으로 만들어져 아직 내용 검토 전입니다" hidden>검토 전</span>
       <h1 id="play-title"></h1>
       <p class="sum" id="play-sum"></p>
     </div>
@@ -101,6 +112,7 @@
     }
     document.title = `${d.title} · 공정안전 스터디랩`;
     document.getElementById("play-cat").textContent = `${d.category} · ${catName(d.category)}`;
+    document.getElementById("play-review").hidden = d.reviewed !== false;
     document.getElementById("play-title").textContent = d.title;
     document.getElementById("play-sum").textContent = d.summary || "";
     const stage = document.getElementById("stage");
