@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAZOP · 공정안전 스터디랩</title>
+<meta name="description" content="HAZOP의 정의, 가이드워드와 공정변수, 수행 절차, 워크시트 예시, 장단점과 LOPA 연계를 정리합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2126'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fbfbf8' stroke-width='2'/%3E%3Cpath d='M2 16h5M25 16h5' stroke='%23fbfbf8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M0 16h6M26 16h6" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="16" y="19.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">PS</text></svg>
+      공정안전 스터디랩
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="../">홈</a>
+      <a href="../viz/">시각화</a>
+      <a href="./" aria-current="page">개념 노트</a>
+      <a href="../about.html">안내</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <article class="article">
+    <p class="eyebrow">개념 노트</p>
+    <h1>HAZOP</h1>
+    <div class="meta"><span class="tag">RA</span>위험성평가 · 2026-12-04</div>
+
+    <h2>정의</h2>
+    <p>공정을 구간(Node)으로 나누고, 각 구간의 설계 의도에 가이드워드와 공정변수를 조합해 이탈(Deviation)을 만든 뒤, 원인·결과·안전조치·개선권고를 팀이 검토하는 정성적 위험성평가 기법입니다.</p>
+
+    <h2>구성 요소</h2>
+    <ul>
+      <li><strong>가이드워드</strong>: No(Not), More, Less, As well as, Part of, Reverse, Other than. 필요하면 Early/Late, Before/After를 더합니다.</li>
+      <li><strong>공정변수</strong>: 유량, 압력, 온도, 액위, 조성, 반응, 시간 등</li>
+      <li><strong>이탈</strong>: 가이드워드 + 공정변수. 예) No + 유량 = 유량 없음, More + 압력 = 압력 증가</li>
+    </ul>
+
+    <h2>수행 절차</h2>
+    <ol>
+      <li>팀 구성: 리더, 공정·운전·설비·계장·안전 담당</li>
+      <li>자료 준비: PFD, P&amp;ID, 운전절차, 물질 정보</li>
+      <li>Node 구분과 설계 의도 정의</li>
+      <li>이탈 도출 → 원인 → 결과 → 기존 안전조치 확인</li>
+      <li>위험도 판정과 개선권고</li>
+      <li>권고사항 이행 추적</li>
+    </ol>
+
+    <h2>워크시트 예시</h2>
+    <p>Node: 탱크로리 하역 → 상압 저장탱크 주입 배관</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>이탈</th><th>원인</th><th>결과</th><th>기존 안전조치</th><th>권고</th></tr></thead>
+        <tbody>
+          <tr><td>액위 높음 (More + 액위)</td><td>액위계 고장, 하역량 착오</td><td>넘침 → 증기운 형성, 화재</td><td>고액위 경보</td><td>경보와 독립된 고고액위 차단(LAHH) 설치 검토</td></tr>
+          <tr><td>유량 많음 (More + 유량)</td><td>펌프 유량 과다, 초기 유속 관리 안 됨</td><td>유동대전 증가 → 정전기 착화</td><td>접지·본딩</td><td>주입 초기 유속 제한 절차, 유량 제한</td></tr>
+          <tr><td>압력 높음 (More + 압력)</td><td>통기관 막힘, 질소 블랭킷 조절기 고장</td><td>탱크 손상</td><td>통기관, 압력·진공 안전밸브</td><td>통기관·조절기 정기 점검</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>장단점</h2>
+    <ul>
+      <li><strong>장점</strong>: 체계적으로 빠짐없이 검토하고, 팀의 경험을 활용하며, 운전상 문제까지 찾아냅니다.</li>
+      <li><strong>단점</strong>: 시간과 인력이 많이 들고, 결과가 팀 역량에 좌우되며, 사고 빈도를 정량화하지 못합니다.</li>
+    </ul>
+
+    <h2>연계</h2>
+    <ul>
+      <li>위험도가 높은 시나리오는 LOPA로 넘겨, 방호계층이 충분한지와 필요한 SIL을 정합니다.</li>
+      <li>회분(배치)공정은 운전 절차의 단계별로 이탈을 검토합니다.</li>
+    </ul>
+
+    <a class="see-also" href="../viz/#static-unloading">
+      <span><span class="k">함께 보기 · 시각화</span><br><span class="t">탱크로리 하역 중 정전기 폭발: 위 워크시트 두 번째 줄의 사고 장면</span></span>
+      <span aria-hidden="true" style="margin-left:auto">→</span>
+    </a>
+
+    <h2>참고</h2>
+    <p class="refs">IEC 61882 <em>Hazard and operability studies (HAZOP studies) — Application guide</em> · KOSHA Guide(위험과 운전분석 기법) · 공정안전보고서 제도(산업안전보건법).</p>
+  </article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>이 사이트의 내용은 학습용 참고 자료입니다. 법령과 기준은 반드시 원문을 확인하세요. <a href="../about.html">자세히</a></p>
+    <p>© 2026 공정안전 스터디랩</p>
+  </div>
+</footer>
+</body>
+</html>

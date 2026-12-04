@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>폭발범위 · 르샤틀리에 · 위험도 · 공정안전 스터디랩</title>
+<meta name="description" content="폭발범위의 정의, 위험도 계산, 르샤틀리에 법칙으로 혼합가스 폭발하한 구하기, 폭발범위에 영향을 주는 인자를 정리합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2126'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fbfbf8' stroke-width='2'/%3E%3Cpath d='M2 16h5M25 16h5' stroke='%23fbfbf8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M0 16h6M26 16h6" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="16" y="19.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">PS</text></svg>
+      공정안전 스터디랩
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="../">홈</a>
+      <a href="../viz/">시각화</a>
+      <a href="./" aria-current="page">개념 노트</a>
+      <a href="../about.html">안내</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <article class="article">
+    <p class="eyebrow">개념 노트</p>
+    <h1>폭발범위 · 르샤틀리에 · 위험도</h1>
+    <div class="meta"><span class="tag">FE</span>화재·폭발 · 2026-12-04</div>
+
+    <h2>폭발범위(연소범위)</h2>
+    <p>공기 중 가연성 가스·증기의 농도가 폭발하한(LFL)과 폭발상한(UFL) 사이에 있을 때만 점화원에 의해 연소·폭발이 일어납니다. 하한보다 묽으면 연료가 부족하고, 상한보다 진하면 산소가 부족합니다.</p>
+
+    <h2>위험도</h2>
+    <div class="formula">H = (U − L) / L</div>
+    <p>하한이 낮고 범위가 넓을수록 위험도가 큽니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>물질</th><th>LFL (vol%)</th><th>UFL (vol%)</th><th>위험도 H</th></tr></thead>
+        <tbody>
+          <tr><td>수소</td><td class="num">4.0</td><td class="num">75</td><td class="num">17.8</td></tr>
+          <tr><td>메탄</td><td class="num">5.0</td><td class="num">15</td><td class="num">2.0</td></tr>
+          <tr><td>프로판</td><td class="num">2.1</td><td class="num">9.5</td><td class="num">3.5</td></tr>
+          <tr><td>휘발유(증기)</td><td class="num">약 1.4</td><td class="num">약 7.6</td><td class="num">약 4.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="refs">값은 대표값이며 자료마다 조금씩 다릅니다.</p>
+
+    <h2>르샤틀리에 법칙 (혼합가스 폭발하한)</h2>
+    <div class="formula">100 / L = V₁/L₁ + V₂/L₂ + …</div>
+    <p>V는 가연성 성분만의 합을 100으로 봤을 때 각 성분의 vol%입니다.</p>
+    <div class="calc">
+      <div class="k">계산 예</div>
+      <ol>
+        <li>메탄 70%(L = 5), 프로판 30%(L = 2.1)</li>
+        <li>70/5 + 30/2.1 = 14 + 14.29 = 28.29</li>
+        <li>L = 100 / 28.29 ≈ 3.5 vol%</li>
+      </ol>
+    </div>
+
+    <h2>영향 인자</h2>
+    <ul>
+      <li>온도가 오르면 범위가 넓어집니다(하한↓, 상한↑).</li>
+      <li>압력이 오르면 대체로 상한이 크게 올라갑니다. 일산화탄소는 예외로 범위가 좁아집니다.</li>
+      <li>산소 농도가 오르면 상한이 크게 올라갑니다.</li>
+      <li>불활성가스를 넣으면 범위가 좁아지고, 최소산소농도(MOC) 아래에서는 폭발하지 않습니다.</li>
+    </ul>
+
+    <h2>추정식</h2>
+    <div class="formula">LFL ≈ 0.55 · Cst,  UFL ≈ 3.5 · Cst</div>
+    <p>Jones 식입니다. Cst는 화학양론 농도(vol%)입니다.</p>
+    <div class="formula">MOC ≈ LFL × z</div>
+    <p>z는 완전연소에 필요한 산소 몰수입니다. 예) 프로판 C₃H₈ + 5O₂ → 3CO₂ + 4H₂O이므로 MOC ≈ 2.1 × 5 = 10.5 vol%.</p>
+
+    <h2>답안 작성 순서</h2>
+    <ol>
+      <li>정의</li>
+      <li>식(위험도, 르샤틀리에)</li>
+      <li>계산 예</li>
+      <li>영향 인자</li>
+      <li>실무 대책: 불활성화로 MOC 미만 유지, 환기로 농도를 LFL 아래로 관리, 가스검지기 경보 설정(통상 LFL의 25% 이하)</li>
+    </ol>
+
+    <a class="see-also" href="../viz/#tank-purge">
+      <span><span class="k">함께 보기 · 시각화</span><br><span class="t">저장탱크 퍼지: 연소범위 선도 위에서 조성이 움직이는 경로</span></span>
+      <span aria-hidden="true" style="margin-left:auto">→</span>
+    </a>
+
+    <h2>참고</h2>
+    <p class="refs">D. A. Crowl, J. F. Louvar, <em>Chemical Process Safety: Fundamentals with Applications</em> (화재·폭발 장).</p>
+  </article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>이 사이트의 내용은 학습용 참고 자료입니다. 법령과 기준은 반드시 원문을 확인하세요. <a href="../about.html">자세히</a></p>
+    <p>© 2026 공정안전 스터디랩</p>
+  </div>
+</footer>
+</body>
+</html>

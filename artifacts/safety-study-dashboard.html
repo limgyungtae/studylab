@@ -1,0 +1,1637 @@
+<title>화공안전 학습 대시보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky header (name, exam D-day, tabs, exam filter) -> 현황: stat strip, area mastery bars beside the review queue, 12-week columns -> 토픽: one panel per area with rateable rows; topic detail opens as a right drawer (full sheet on phones). */
+:root {
+  --bg: #f1f3f1;
+  --surface: #fcfcfb;
+  --wash: #e8ebe7;
+  --hover: rgba(20, 23, 26, 0.05);
+  --ink: #14171a;
+  --ink-2: #4a5056;
+  --muted: #7b8186;
+  --line: #dcdfdb;
+  --line-2: #c3c7c2;
+  --btn: #1c2228;
+  --btn-ink: #fcfcfb;
+  --focus: #2a78d6;
+  --m0: #dfe2de;
+  --m1: #86b6ef;
+  --m2: #5598e7;
+  --m3: #2a78d6;
+  --m4: #1c5cab;
+  --m5: #0d366b;
+  --on-m0: #14171a;
+  --on-m1: #0b0b0b;
+  --on-m2: #0b0b0b;
+  --on-m3: #ffffff;
+  --on-m4: #ffffff;
+  --on-m5: #ffffff;
+  --warn: #fab219;
+  --crit: #d03b3b;
+  --good: #0ca30c;
+  --scrim: rgba(12, 14, 16, 0.34);
+  --shadow: 0 12px 32px rgba(20, 23, 26, 0.14);
+  --font: "IBM Plex Sans KR", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1011;
+    --surface: #181b1c;
+    --wash: #23272a;
+    --hover: rgba(255, 255, 255, 0.05);
+    --ink: #eceeec;
+    --ink-2: #bfc3c1;
+    --muted: #8a8f92;
+    --line: #2b2f31;
+    --line-2: #3b4043;
+    --btn: #eceeec;
+    --btn-ink: #14171a;
+    --focus: #6da7ec;
+    --m0: #2d3134;
+    --m1: #184f95;
+    --m2: #256abf;
+    --m3: #3987e5;
+    --m4: #6da7ec;
+    --m5: #9ec5f4;
+    --on-m0: #eceeec;
+    --on-m1: #ffffff;
+    --on-m2: #ffffff;
+    --on-m3: #0b0b0b;
+    --on-m4: #0b0b0b;
+    --on-m5: #0b0b0b;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1011;
+  --surface: #181b1c;
+  --wash: #23272a;
+  --hover: rgba(255, 255, 255, 0.05);
+  --ink: #eceeec;
+  --ink-2: #bfc3c1;
+  --muted: #8a8f92;
+  --line: #2b2f31;
+  --line-2: #3b4043;
+  --btn: #eceeec;
+  --btn-ink: #14171a;
+  --focus: #6da7ec;
+  --m0: #2d3134;
+  --m1: #184f95;
+  --m2: #256abf;
+  --m3: #3987e5;
+  --m4: #6da7ec;
+  --m5: #9ec5f4;
+  --on-m0: #eceeec;
+  --on-m1: #ffffff;
+  --on-m2: #ffffff;
+  --on-m3: #0b0b0b;
+  --on-m4: #0b0b0b;
+  --on-m5: #0b0b0b;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.55;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Header */
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 6;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px 6px;
+}
+.brand { flex: 1; min-width: 0; }
+.brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.brand .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.dday-wrap { position: relative; flex: none; }
+.dday {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+.dday .dd {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.dday:hover { background: var(--wash); }
+.pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  z-index: 8;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pop label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.field {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+}
+.pop-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.nav-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.tabs { display: flex; gap: 2px; }
+.tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 8px 12px 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.tab:hover { color: var(--ink-2); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  background: var(--wash);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.top .seg { margin-bottom: 8px; }
+.seg button {
+  border: 0;
+  background: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Shared pieces */
+main.wrap { padding-block: 20px 56px; }
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+.panel h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.hint { margin: 2px 0 0; font-size: 12px; color: var(--muted); max-width: 62ch; }
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 18px;
+  flex: none;
+  white-space: nowrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--wash); }
+.btn.primary { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
+.btn.primary:hover { opacity: 0.88; }
+.btn.danger { color: var(--crit); }
+.btn.ghost { border-color: transparent; background: none; }
+.btn.ghost:hover { background: var(--wash); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--wash);
+  color: var(--ink);
+}
+.pill .ic {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: #0b0b0b;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.empty {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px dashed var(--line-2);
+  border-radius: 10px;
+}
+.empty strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+
+/* Overview */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.stat { padding: 14px 16px; border-left: 1px solid var(--line); min-width: 0; }
+.stat:first-child { border-left: 0; }
+.stat .k { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.stat .v { font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+.stat .v small { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.stat .d { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.meter { height: 4px; background: var(--m0); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--m3); border-radius: 2px; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .stat .v { font-size: 22px; }
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.area-rows { display: flex; flex-direction: column; gap: 2px; }
+.area-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) 58px;
+  grid-template-areas: "n s v";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.area-row:hover { background: var(--hover); }
+.area-name { grid-area: n; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.area-name .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.stack { grid-area: s; display: flex; gap: 2px; height: 14px; min-width: 0; }
+.stack > i { display: block; height: 100%; min-width: 2px; flex-basis: 0; }
+.stack > i:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.stack > i:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+.area-num {
+  grid-area: v;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.area-num span { display: block; color: var(--muted); font-size: 11px; }
+@media (max-width: 560px) {
+  .area-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "s s"; }
+  .area-num span { display: inline; margin-left: 6px; }
+}
+.qhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+.qhead h3 { margin: 0; font-size: 13px; font-weight: 700; }
+.qhead .c { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.qblock + .qblock { margin-top: 18px; }
+.qlist { list-style: none; margin: 0; padding: 0; }
+.qitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  margin: 0 -6px;
+  width: calc(100% + 12px);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.qlist li:first-child .qitem { border-top: 0; }
+.qitem:hover { background: var(--hover); }
+.qitem .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qmore { font-size: 12px; color: var(--muted); padding-top: 6px; }
+.lvmini { display: inline-flex; gap: 2px; flex: none; }
+.lvmini i { width: 6px; height: 10px; border-radius: 1px; background: var(--m0); display: block; }
+.week-panel { margin-top: 16px; }
+.chart-box { width: 100%; min-height: 200px; }
+.chart-box svg { display: block; max-width: 100%; }
+.chart-box .grid { stroke: var(--line); stroke-width: 1; }
+.chart-box .axis { stroke: var(--line-2); stroke-width: 1; }
+.chart-box .tick { fill: var(--muted); font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-box .bar { fill: var(--m3); }
+.chart-box .bar.cur { fill: var(--m4); }
+.chart-box .hit { fill: transparent; cursor: default; }
+.chart-box .hit:hover, .chart-box .hit:focus-visible { fill: var(--hover); outline: none; }
+
+/* Topics */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.search {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.area-sec {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  scroll-margin-top: 140px;
+}
+.area-sec > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.area-sec h3 { margin: 0; font-size: 15px; font-weight: 700; flex: 1; min-width: 0; }
+.area-sec .meta { font-size: 12px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+.trow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 108px;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 6px 16px;
+  border-top: 1px solid var(--line);
+}
+.trow:first-child { border-top: 0; }
+.tname {
+  border: 0;
+  background: none;
+  padding: 5px 0;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.tname .t { min-width: 0; }
+.tname:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+.note-ic {
+  font-size: 10px;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  padding: 0 4px;
+  line-height: 16px;
+  flex: none;
+}
+.pips { display: flex; gap: 3px; }
+.pip {
+  width: 24px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  cursor: pointer;
+  padding: 0;
+}
+.pip:hover:not(:disabled) { border-color: var(--ink-2); }
+.pip.on { border-color: transparent; }
+.pip:disabled { cursor: not-allowed; }
+.tmeta { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; line-height: 1.35; text-align: right; }
+.tmeta .lv { color: var(--ink-2); }
+.tmeta .when { color: var(--muted); }
+.add-row { padding: 8px 16px 12px; border-top: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; }
+.add-row .field { flex: 1 1 200px; }
+@media (max-width: 560px) {
+  .trow { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 16px; }
+  .trow .tname { grid-column: 1 / -1; padding-bottom: 0; }
+  .tmeta { flex-direction: row; gap: 8px; align-items: center; }
+}
+.foot {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.foot p { margin: 0; max-width: 80ch; }
+
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 20; }
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100%);
+  background: var(--surface);
+  z-index: 21;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+@media (min-width: 461px) { .drawer { padding-left: 0; border-left: 1px solid var(--line); } }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer:not([hidden]) { animation: slide-in 0.18s ease-out; }
+  @keyframes slide-in { from { transform: translateX(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+}
+.d-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.d-head .ttl { flex: 1; min-width: 0; }
+.d-head .crumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.d-head h2 { margin: 6px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.x {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-2);
+  flex: none;
+}
+.x:hover { background: var(--wash); }
+.d-body { overflow-y: auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 22px; flex: 1; }
+.d-sec h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.d-sec .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.d-sec .row h3 { margin: 0; }
+.lvl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lvl {
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 7px 8px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.lvl .n { font-family: var(--mono); font-size: 12px; font-weight: 500; opacity: 0.8; }
+.lvl .l { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.lvl:hover:not(:disabled) { border-color: var(--ink-2); }
+.lvl[aria-pressed="true"] { border-color: transparent; }
+.lvl:disabled { cursor: not-allowed; opacity: 0.6; }
+.d-meta { font-size: 13px; color: var(--ink-2); margin: 10px 0 12px; }
+.note { font-size: 14px; line-height: 1.7; color: var(--ink); }
+.note > :first-child { margin-top: 0; }
+.note h4 { margin: 14px 0 4px; font-size: 14px; font-weight: 700; }
+.note p { margin: 4px 0; }
+.note ul, .note ol { margin: 4px 0; padding-left: 20px; }
+.note li { margin: 2px 0; }
+.note li.sub { margin-left: 16px; list-style-type: circle; }
+.note code { font-family: var(--mono); font-size: 12.5px; background: var(--wash); padding: 0 4px; border-radius: 3px; }
+.note-src { font-size: 12px; color: var(--muted); }
+.note-empty { font-size: 13px; color: var(--ink-2); background: var(--wash); border-radius: 8px; padding: 12px 14px; margin: 0; }
+.ta {
+  width: 100%;
+  min-height: 280px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.ta-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.ta-actions .hint { margin: 0; }
+.ta-actions .bt { display: flex; gap: 6px; }
+.danger-zone { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.danger-zone p { margin: 0; flex: 1 1 200px; font-size: 13px; color: var(--ink-2); }
+
+.tip {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 5px 8px;
+  border-radius: 6px;
+  max-width: 260px;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 45;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  max-width: calc(100vw - 32px);
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>화공안전 학습 대시보드</h1>
+        <p class="sub">화공안전기술사 · 산업안전지도사(화공안전) 대비</p>
+      </div>
+      <div class="dday-wrap">
+        <button type="button" id="dday-btn" class="dday" aria-expanded="false" aria-controls="dday-pop">시험일 설정</button>
+        <div id="dday-pop" class="pop" hidden>
+          <label for="exam-name">시험 이름</label>
+          <input id="exam-name" class="field" type="text" maxlength="40" placeholder="예: 화공안전기술사 1차">
+          <label for="exam-date">시험일</label>
+          <input id="exam-date" class="field" type="date">
+          <div class="pop-actions">
+            <button type="button" class="btn ghost" id="dday-cancel">취소</button>
+            <button type="button" class="btn primary" id="dday-save">저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <nav class="tabs" role="tablist" aria-label="화면">
+        <button type="button" role="tab" class="tab" id="tab-overview" data-view="overview" aria-selected="true">현황</button>
+        <button type="button" role="tab" class="tab" id="tab-topics" data-view="topics" aria-selected="false">토픽</button>
+      </nav>
+      <div class="seg" role="group" aria-label="시험 범위" id="exam-seg">
+        <button type="button" data-exam="all" aria-pressed="true">전체</button>
+        <button type="button" data-exam="PE" aria-pressed="false">기술사</button>
+        <button type="button" data-exam="CI" aria-pressed="false">지도사</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="notice" class="notice" hidden></p>
+  <section id="view-overview" aria-label="현황">
+    <div class="empty"><strong>학습 기록을 불러오는 중입니다</strong>분야별 이해도, 복습할 토픽, 주간 학습량이 여기에 나타납니다.</div>
+  </section>
+  <section id="view-topics" aria-label="토픽" hidden>
+    <div class="toolbar">
+      <input id="q" class="search" type="search" placeholder="토픽 검색 (예: HAZOP, 안전밸브)" aria-label="토픽 검색" autocomplete="off">
+      <div class="seg" role="group" aria-label="토픽 필터" id="filter-seg">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="unrated" aria-pressed="false">미학습</button>
+        <button type="button" data-filter="weak" aria-pressed="false">약함</button>
+        <button type="button" data-filter="due" aria-pressed="false">복습 예정</button>
+        <button type="button" data-filter="noted" aria-pressed="false">노트</button>
+      </div>
+    </div>
+    <div id="topic-list"></div>
+  </section>
+  <footer class="foot">
+    <p>이해도 단계: 1 처음 봄 · 2 개념 이해 · 3 설명 가능 · 4 답안 작성 가능 · 5 완벽. 이해도를 매기거나 복습을 마치면, 단계별로 1·3·7·14·30일 뒤 복습 목록에 다시 올라옵니다.</p>
+    <p>노트는 직접 쓰거나, Claude에게 질문한 뒤 "대시보드 노트에 정리해줘"라고 요청하면 채워집니다.</p>
+  </footer>
+</main>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="토픽 상세" hidden></aside>
+<div id="tip" class="tip" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const LEVELS = ["미학습", "처음 봄", "개념 이해", "설명 가능", "답안 작성 가능", "완벽"];
+  const INTERVAL = [0, 1, 3, 7, 14, 30];
+  const VIEWS = ["overview", "topics"];
+  const $ = (sel) => document.querySelector(sel);
+
+  const S = {
+    db: null,
+    readOnly: false,
+    writeUnknown: false,
+    conn: "connecting",
+    fresh: false,
+    areas: new Map(),
+    topics: new Map(),
+    days: new Map(),
+    settings: {},
+    gotTopics: false,
+    exam: "all",
+    view: "overview",
+    filter: "all",
+    query: "",
+    open: null,
+    opener: null,
+    editing: false,
+    draft: "",
+    confirmDelete: false,
+    adding: null,
+    addDraft: "",
+    scrollTo: null,
+  };
+
+  try {
+    const e = localStorage.getItem("hs-exam");
+    if (e === "all" || e === "PE" || e === "CI") S.exam = e;
+  } catch (_) { /* storage unavailable */ }
+
+  /* ---------- DOM helpers ---------- */
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v == null || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style") el.style.cssText = v;
+        else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? "" : String(v));
+      }
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : String(kid));
+    }
+    return el;
+  }
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) {
+    const el = document.createElementNS(SVGNS, tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  /* ---------- Dates (local calendar days) ---------- */
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayStr = () => fmt(new Date());
+  function parseDay(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function daysBetween(a, b) {
+    const da = parseDay(a), db = parseDay(b);
+    if (!da || !db) return 0;
+    return Math.round((db - da) / 86400000);
+  }
+  function addDays(str, n) {
+    const d = parseDay(str);
+    if (!d) return str;
+    d.setDate(d.getDate() + n);
+    return fmt(d);
+  }
+  function weekStart(str) {
+    const d = parseDay(str);
+    if (!d) return str;
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return fmt(d);
+  }
+  const md = (str) => { const d = parseDay(str); return d ? `${d.getMonth() + 1}/${d.getDate()}` : ""; };
+  function relDay(str) {
+    if (!str) return "기록 없음";
+    const n = daysBetween(str, todayStr());
+    if (n <= 0) return "오늘 학습";
+    if (n === 1) return "어제 학습";
+    return `${n}일 전 학습`;
+  }
+
+  /* ---------- Derived data ---------- */
+  const lvl = (t) => Math.max(0, Math.min(5, Math.round(Number(t && t.mastery) || 0)));
+  function due(t) {
+    const L = lvl(t);
+    if (!L || !t.lastReviewed) return null;
+    const since = daysBetween(t.lastReviewed, todayStr());
+    return { left: INTERVAL[L] - since, next: addDays(t.lastReviewed, INTERVAL[L]), interval: INTERVAL[L] };
+  }
+  const isDue = (t) => { const d = due(t); return !!d && d.left <= 0; };
+  function inExam(item) {
+    if (S.exam === "all") return true;
+    return !Array.isArray(item.exams) || item.exams.includes(S.exam);
+  }
+  function inScopeId(id) {
+    if (S.exam === "all") return true;
+    const t = S.topics.get(id);
+    return !!t && inExam(t);
+  }
+  const scopeTopics = () => [...S.topics.values()].filter(inExam);
+  const byOrder = (a, b) => (Number(a.order) || 999) - (Number(b.order) || 999) || String(a.name || "").localeCompare(String(b.name || ""), "ko");
+
+  function groups(list) {
+    const areas = [...S.areas.values()].sort(byOrder);
+    const out = [];
+    const seen = new Set();
+    for (const a of areas) {
+      const ts = list.filter((t) => t.area === a.id).sort(byOrder);
+      if (!ts.length && !inExam(a)) continue;
+      ts.forEach((t) => seen.add(t.id));
+      out.push({ area: a, topics: ts });
+    }
+    const rest = list.filter((t) => !seen.has(t.id)).sort(byOrder);
+    if (rest.length) out.push({ area: { id: "_etc", code: "ETC", name: "기타" }, topics: rest });
+    return out;
+  }
+  function avgOf(ts) {
+    const r = ts.filter((t) => lvl(t) > 0);
+    return r.length ? r.reduce((n, t) => n + lvl(t), 0) / r.length : 0;
+  }
+
+  /* ---------- Writes ---------- */
+  const chains = new Map();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function retryOnce(fn) {
+    try { return await fn(); } catch (e) {
+      if (e && e.code === "unavailable") { await sleep(400 + Math.random() * 600); return await fn(); }
+      throw e;
+    }
+  }
+  function queued(path, fn) {
+    const prev = chains.get(path) || Promise.resolve();
+    const next = prev.then(() => retryOnce(fn)).catch(onWriteError);
+    chains.set(path, next.catch(() => {}));
+    return next;
+  }
+  function onWriteError(e) {
+    const code = e && e.code;
+    if (code === "invalid_argument" && S.writeUnknown) {
+      S.readOnly = true;
+      render();
+      toast("이 화면에서는 저장 권한이 없어 보기 전용으로 바꿨습니다.");
+    } else if (code === "quota_exceeded") {
+      toast("저장 공간이 가득 찼습니다. 오래된 기록을 정리한 뒤 다시 시도해 주세요.");
+    } else if (code === "unavailable") {
+      toast("연결이 잠시 불안정합니다. 다시 시도해 주세요.");
+    } else {
+      toast("저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    }
+    throw e;
+  }
+  function writable() {
+    if (!S.db) { toast("저장소에 연결되지 않아 저장할 수 없습니다."); return false; }
+    if (S.readOnly) { toast("보기 전용 화면입니다."); return false; }
+    return true;
+  }
+  const nowIso = () => new Date().toISOString();
+
+  function logActivity(topicId, kind, from, to) {
+    const d = todayStr();
+    const path = "days/" + d;
+    return queued(path, async () => {
+      const cur = S.days.get(d) || {};
+      const topics = Array.isArray(cur.topics) ? cur.topics.slice() : [];
+      if (!topics.includes(topicId)) topics.push(topicId);
+      const events = (Array.isArray(cur.events) ? cur.events.slice() : []).concat({ topicId, kind, from, to, at: nowIso() }).slice(-200);
+      await S.db.doc(path).set({ date: d, topics, events });
+    }).catch(() => {});
+  }
+  async function setMastery(id, level) {
+    const t = S.topics.get(id);
+    if (!t || !writable()) return;
+    const from = lvl(t);
+    if (from === level) return;
+    const patch = { mastery: level, updatedAt: nowIso() };
+    if (level > 0) patch.lastReviewed = todayStr();
+    try {
+      await queued("topics/" + id, () => S.db.doc("topics/" + id).update(patch));
+      if (level > 0) logActivity(id, "rate", from, level);
+    } catch (_) { /* reported */ }
+  }
+  async function markReviewed(id) {
+    const t = S.topics.get(id);
+    if (!t || !writable()) return;
+    try {
+      await queued("topics/" + id, () => S.db.doc("topics/" + id).update({ lastReviewed: todayStr(), updatedAt: nowIso() }));
+      logActivity(id, "review", lvl(t), lvl(t));
+      toast("복습 완료로 기록했습니다.");
+    } catch (_) { /* reported */ }
+  }
+  async function saveNote(id, text) {
+    if (!writable()) return false;
+    try {
+      await queued("topics/" + id, () => S.db.doc("topics/" + id).update({ note: text, noteSource: "me", noteUpdatedAt: nowIso() }));
+      return true;
+    } catch (_) { return false; }
+  }
+  async function addTopic(areaId, name) {
+    const a = S.areas.get(areaId);
+    if (!a || !writable()) return false;
+    const siblings = [...S.topics.values()].filter((t) => t.area === areaId);
+    const order = siblings.reduce((m, t) => Math.max(m, Number(t.order) || 0), 0) + 1;
+    const id = `${String(a.code || areaId).toLowerCase().replace(/[^a-z0-9]/g, "")}-${Date.now().toString(36)}`;
+    const body = { area: areaId, name, order, exams: Array.isArray(a.exams) ? a.exams.slice() : ["PE", "CI"], mastery: 0 };
+    try {
+      await queued("topics/" + id, () => S.db.doc("topics/" + id).set(body));
+      return true;
+    } catch (_) { return false; }
+  }
+  async function deleteTopic(id) {
+    if (!writable()) return;
+    try {
+      await queued("topics/" + id, () => S.db.doc("topics/" + id).delete());
+      closeDrawer();
+      toast("토픽을 삭제했습니다.");
+    } catch (_) { /* reported */ }
+  }
+  async function saveSettings(data) {
+    if (!writable()) return false;
+    try {
+      await queued("settings/main", () => S.db.doc("settings/main").set(data));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  /* ---------- Toast & tooltip ---------- */
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  }
+  const tip = $("#tip");
+  function showTip(el, x, y) {
+    const text = el.getAttribute("data-tip");
+    if (!text) { tip.hidden = true; return; }
+    tip.textContent = text;
+    tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let left = x + 12, top = y + 14;
+    if (left + r.width > innerWidth - 8) left = x - r.width - 12;
+    if (top + r.height > innerHeight - 8) top = y - r.height - 12;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  document.addEventListener("pointermove", (e) => {
+    const el = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+    if (el && e.pointerType !== "touch") showTip(el, e.clientX, e.clientY);
+    else tip.hidden = true;
+  });
+  document.addEventListener("pointerout", (e) => { if (!e.relatedTarget) tip.hidden = true; });
+  document.addEventListener("focusin", (e) => {
+    const el = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+    if (el && el.matches(":focus-visible")) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.bottom); }
+  });
+  document.addEventListener("focusout", () => { tip.hidden = true; });
+  document.addEventListener("scroll", () => { tip.hidden = true; }, true);
+
+  /* ---------- Note rendering (plain text with light markdown) ---------- */
+  function inline(text) {
+    const out = [];
+    const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      const tok = m[0];
+      out.push(tok[0] === "*" ? h("strong", null, tok.slice(2, -2)) : h("code", null, tok.slice(1, -1)));
+      last = m.index + tok.length;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+  function renderNote(src) {
+    const root = h("div", { class: "note" });
+    let list = null, listType = "";
+    for (const raw of String(src).split(/\r?\n/)) {
+      const line = raw.replace(/\s+$/, "");
+      let m;
+      if (!line.trim()) { list = null; continue; }
+      if ((m = /^#{1,6}\s+(.*)$/.exec(line))) { list = null; root.append(h("h4", null, inline(m[1]))); continue; }
+      if ((m = /^(\s*)[-*•]\s+(.*)$/.exec(line))) {
+        if (!list || listType !== "ul") { list = h("ul"); listType = "ul"; root.append(list); }
+        list.append(h("li", { class: m[1].length >= 2 ? "sub" : null }, inline(m[2])));
+        continue;
+      }
+      if ((m = /^(\s*)\d+[.)]\s+(.*)$/.exec(line))) {
+        if (!list || listType !== "ol") { list = h("ol"); listType = "ol"; root.append(list); }
+        list.append(h("li", { class: m[1].length >= 2 ? "sub" : null }, inline(m[2])));
+        continue;
+      }
+      list = null;
+      root.append(h("p", null, inline(line)));
+    }
+    return root;
+  }
+
+  /* ---------- Chrome (header, notice) ---------- */
+  function renderChrome() {
+    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.view === S.view));
+    for (const b of document.querySelectorAll("#exam-seg button")) b.setAttribute("aria-pressed", String(b.dataset.exam === S.exam));
+    for (const b of document.querySelectorAll("#filter-seg button")) b.setAttribute("aria-pressed", String(b.dataset.filter === S.filter));
+    $("#view-overview").hidden = S.view !== "overview";
+    $("#view-topics").hidden = S.view !== "topics";
+
+    const btn = $("#dday-btn");
+    const date = S.settings && S.settings.examDate;
+    if (date && parseDay(date)) {
+      const n = daysBetween(todayStr(), date);
+      const label = n > 0 ? `D-${n}` : n === 0 ? "D-DAY" : `D+${-n}`;
+      const name = String(S.settings.examName || "시험").slice(0, 24);
+      btn.replaceChildren(h("span", null, name), h("span", { class: "dd" }, label));
+      btn.setAttribute("aria-label", `${name} ${label}, 시험일 수정`);
+    } else {
+      btn.replaceChildren("시험일 설정");
+      btn.removeAttribute("aria-label");
+    }
+
+    const note = $("#notice");
+    let msg = "";
+    const hasData = S.topics.size > 0;
+    if (S.conn === "none") msg = "이 화면에서는 학습 기록 저장소를 열 수 없습니다. claude.ai에 로그인한 상태에서 이 페이지를 열어 주세요.";
+    else if (S.conn === "error") msg = "저장소 연결이 끊겼습니다. 페이지를 다시 열어 주세요.";
+    else if (S.conn === "slow") msg = hasData ? "저장소 응답이 늦어 표시된 내용이 최신이 아닐 수 있습니다." : "저장소에 아직 연결되지 않았습니다. 네트워크를 확인하고 잠시 기다려 주세요.";
+    else if (S.readOnly) msg = "보기 전용입니다. 이해도와 노트를 바꿀 수 없습니다.";
+    note.textContent = msg;
+    note.hidden = !msg;
+  }
+
+  function emptyState() {
+    if (S.conn === "connecting" || (S.conn === "slow" && !S.gotTopics)) {
+      return h("div", { class: "empty" }, h("strong", null, "학습 기록을 불러오는 중입니다"), "분야별 이해도, 복습할 토픽, 주간 학습량이 여기에 나타납니다.");
+    }
+    if (S.conn === "none" || S.conn === "error") {
+      return h("div", { class: "empty" }, h("strong", null, "학습 기록을 표시할 수 없습니다"), "위 안내에 따라 다시 열면 저장된 토픽과 노트가 나타납니다.");
+    }
+    if (S.topics.size && !scopeTopics().length) {
+      return h("div", { class: "empty" }, h("strong", null, "이 시험 범위에 해당하는 토픽이 없습니다"), "위쪽에서 시험 범위를 '전체'로 바꿔 보세요.");
+    }
+    return h("div", { class: "empty" }, h("strong", null, "아직 토픽이 없습니다"), "Claude에게 \"대시보드에 기본 토픽 넣어줘\"라고 요청하면 출제 범위에 맞춘 토픽 목록이 채워집니다.");
+  }
+
+  /* ---------- Overview ---------- */
+  function stat(k, v, unit, d, meterPct) {
+    return h("div", { class: "stat" },
+      h("div", { class: "k" }, k),
+      h("div", { class: "v" }, v, unit ? h("small", null, unit) : null),
+      d ? h("div", { class: "d" }, d) : null,
+      meterPct != null ? h("div", { class: "meter", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(0, Math.min(100, meterPct))}%` })) : null);
+  }
+  function legend() {
+    const box = h("div", { class: "legend", "aria-label": "이해도 단계 범례" });
+    for (let i = 5; i >= 1; i--) box.append(h("span", null, h("i", { class: "sw", style: `background:var(--m${i})` }), `${i} ${LEVELS[i]}`));
+    box.append(h("span", null, h("i", { class: "sw", style: "background:var(--m0)" }), "미학습"));
+    return box;
+  }
+  function lvMini(L) {
+    const box = h("span", { class: "lvmini", "aria-hidden": "true" });
+    for (let i = 1; i <= 5; i++) box.append(h("i", { style: i <= L ? `background:var(--m${L})` : null }));
+    return box;
+  }
+
+  function renderOverview() {
+    const root = $("#view-overview");
+    const list = scopeTopics();
+    if (!list.length) { root.replaceChildren(emptyState()); return; }
+
+    const rated = list.filter((t) => lvl(t) > 0);
+    const avg = avgOf(list);
+    const dueList = list.filter(isDue);
+    const ws = weekStart(todayStr());
+    const weekSet = new Set();
+    let weekDays = 0;
+    for (const d of S.days.values()) {
+      if (!d.date || d.date < ws) continue;
+      const ids = (Array.isArray(d.topics) ? d.topics : []).filter(inScopeId);
+      if (ids.length) { weekDays++; ids.forEach((x) => weekSet.add(x)); }
+    }
+    const pct = Math.round((rated.length / list.length) * 100);
+
+    const stats = h("div", { class: "stats" },
+      stat("학습 범위", `${pct}%`, null, `${list.length}개 중 ${rated.length}개 토픽 시작`, pct),
+      stat("평균 이해도", rated.length ? avg.toFixed(1) : "–", "/ 5", rated.length ? `대략 '${LEVELS[Math.round(avg)]}' 단계` : "아직 매긴 토픽 없음"),
+      stat("오늘 복습할 토픽", String(dueList.length), "개", dueList.length ? "복습 주기가 지난 토픽" : "모두 복습 주기 안에 있음"),
+      stat("이번 주 학습", String(weekSet.size), "개 토픽", `${weekDays}일 학습`));
+
+    root.replaceChildren(stats, h("div", { class: "grid2" }, areaPanel(list), queuePanel(list, dueList)), weeklyPanel());
+    const box = $("#week-box");
+    if (box) { drawWeekly(box); observe(box); }
+  }
+
+  function areaPanel(list) {
+    const p = h("section", { class: "panel", "aria-labelledby": "h-area" });
+    p.append(h("div", { class: "panel-head" },
+      h("div", null, h("h2", { id: "h-area" }, "분야별 이해도"), h("p", { class: "hint" }, "분야 안의 토픽을 이해도 단계별로 나눈 비율입니다. 행을 누르면 그 분야의 토픽 목록으로 이동합니다.")),
+      legend()));
+    const rows = h("div", { class: "area-rows" });
+    for (const g of groups(list)) {
+      if (!g.topics.length) continue;
+      const counts = [0, 0, 0, 0, 0, 0];
+      g.topics.forEach((t) => counts[lvl(t)]++);
+      const ratedN = g.topics.length - counts[0];
+      const stack = h("div", { class: "stack" });
+      for (const i of [5, 4, 3, 2, 1, 0]) {
+        if (!counts[i]) continue;
+        stack.append(h("i", { style: `flex-grow:${counts[i]};background:var(--m${i})`, "data-tip": `${g.area.name} · ${i ? `${i} ${LEVELS[i]}` : "미학습"}: 토픽 ${counts[i]}개` }));
+      }
+      const avg = avgOf(g.topics);
+      const go = () => { S.scrollTo = "area-" + g.area.id; setView("topics"); };
+      rows.append(h("div", {
+        class: "area-row", role: "button", tabindex: "0",
+        "aria-label": `${g.area.name}: ${g.topics.length}개 중 ${ratedN}개 시작, 평균 ${avg.toFixed(1)}. 토픽 목록 열기`,
+        onclick: go,
+        onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } },
+      },
+        h("div", { class: "area-name" }, h("span", { class: "tag" }, g.area.code || "—"), h("span", { class: "nm" }, g.area.name)),
+        stack,
+        h("div", { class: "area-num" }, `${ratedN}/${g.topics.length}`, h("span", null, ratedN ? `평균 ${avg.toFixed(1)}` : "시작 전"))));
+    }
+    p.append(rows);
+    return p;
+  }
+
+  function qItem(t, right) {
+    const a = S.areas.get(t.area);
+    return h("li", null, h("button", { type: "button", class: "qitem", id: "q-" + t.id, onclick: (e) => openTopic(t.id, e.currentTarget) },
+      right, h("span", { class: "nm" }, t.name || "(이름 없음)"), a ? h("span", { class: "tag" }, a.code) : null));
+  }
+  function queuePanel(list, dueList) {
+    const p = h("section", { class: "panel", "aria-labelledby": "h-queue" });
+    p.append(h("div", { class: "panel-head" }, h("div", null, h("h2", { id: "h-queue" }, "다음에 볼 토픽"), h("p", { class: "hint" }, "복습 주기가 지난 토픽과 아직 약한 토픽입니다."))));
+    const anyRated = list.some((t) => lvl(t) > 0);
+    if (!anyRated) {
+      p.append(h("p", { class: "note-empty" }, "토픽 탭에서 이해도를 매기면, 단계별 복습 주기(1·3·7·14·30일)에 맞춰 여기에 올라옵니다. 먼저 자신 있는 분야부터 매겨 보세요."));
+      p.append(h("div", { style: "margin-top:12px" }, h("button", { type: "button", class: "btn primary", onclick: () => setView("topics") }, "토픽에 이해도 매기기")));
+      return p;
+    }
+    const dueSorted = dueList.map((t) => ({ t, d: due(t) })).sort((a, b) => a.d.left - b.d.left || lvl(a.t) - lvl(b.t));
+    const b1 = h("div", { class: "qblock" }, h("div", { class: "qhead" }, h("h3", null, "복습 주기 지남"), h("span", { class: "c" }, `${dueSorted.length}개`)));
+    if (!dueSorted.length) b1.append(h("p", { class: "hint" }, "오늘 복습할 토픽이 없습니다."));
+    else {
+      const ul = h("ul", { class: "qlist" });
+      dueSorted.slice(0, 7).forEach(({ t, d }) => ul.append(qItem(t, h("span", { class: "pill" }, h("span", { class: "ic", "aria-hidden": "true" }, "!"), d.left === 0 ? "오늘" : `${-d.left}일 지남`))));
+      b1.append(ul);
+      if (dueSorted.length > 7) b1.append(h("div", { class: "qmore" }, `외 ${dueSorted.length - 7}개는 토픽 탭의 '복습 예정' 필터에서 볼 수 있습니다.`));
+    }
+    const weak = list.filter((t) => (lvl(t) === 1 || lvl(t) === 2) && !isDue(t))
+      .sort((a, b) => lvl(a) - lvl(b) || String(a.lastReviewed || "").localeCompare(String(b.lastReviewed || "")));
+    const b2 = h("div", { class: "qblock" }, h("div", { class: "qhead" }, h("h3", null, "아직 약한 토픽 (1–2단계)"), h("span", { class: "c" }, `${weak.length}개`)));
+    if (!weak.length) b2.append(h("p", { class: "hint" }, "1–2단계에 머문 토픽이 없습니다."));
+    else {
+      const ul = h("ul", { class: "qlist" });
+      weak.slice(0, 5).forEach((t) => ul.append(qItem(t, lvMini(lvl(t)))));
+      b2.append(ul);
+      if (weak.length > 5) b2.append(h("div", { class: "qmore" }, `외 ${weak.length - 5}개`));
+    }
+    p.append(b1, b2);
+    return p;
+  }
+
+  function weeklyData() {
+    const ws = weekStart(todayStr());
+    const weeks = [];
+    for (let i = 11; i >= 0; i--) weeks.push({ start: addDays(ws, -7 * i), set: new Set(), days: 0 });
+    const idx = new Map(weeks.map((w, i) => [w.start, i]));
+    for (const d of S.days.values()) {
+      if (!d.date) continue;
+      const i = idx.get(weekStart(d.date));
+      if (i == null) continue;
+      const ids = (Array.isArray(d.topics) ? d.topics : []).filter(inScopeId);
+      if (ids.length) { weeks[i].days++; ids.forEach((x) => weeks[i].set.add(x)); }
+    }
+    return weeks.map((w) => ({ start: w.start, n: w.set.size, days: w.days }));
+  }
+  function weeklyPanel() {
+    const data = weeklyData();
+    const total = data.reduce((n, w) => n + w.n, 0);
+    const p = h("section", { class: "panel week-panel", "aria-labelledby": "h-week" });
+    p.append(h("div", { class: "panel-head" }, h("div", null,
+      h("h2", { id: "h-week" }, "주간 학습량"),
+      h("p", { class: "hint" }, total ? "최근 12주 동안 주마다 이해도를 매기거나 복습한 토픽 수입니다." : "아직 기록이 없습니다. 토픽의 이해도를 매기거나 복습 완료를 누르면 주마다 막대가 쌓입니다."))));
+    p.append(h("div", { class: "chart-box", id: "week-box" }));
+    return p;
+  }
+  function niceScale(max) {
+    if (max <= 4) return { top: 4, step: 1 };
+    const raw = max / 4;
+    const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500];
+    const step = steps.find((x) => x >= raw) || Math.ceil(raw);
+    return { top: Math.ceil(max / step) * step, step };
+  }
+  function topRounded(x, yt, w, base, r) {
+    return `M${x},${base} V${yt + r} Q${x},${yt} ${x + r},${yt} H${x + w - r} Q${x + w},${yt} ${x + w},${yt + r} V${base} Z`;
+  }
+  function drawWeekly(box) {
+    const data = weeklyData();
+    const W = Math.max(280, Math.floor(box.clientWidth || 640));
+    const H = 200;
+    const m = { l: 30, r: 6, t: 12, b: 26 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const base = m.t + ih;
+    const { top, step } = niceScale(Math.max(0, ...data.map((d) => d.n)));
+    const y = (v) => base - (v / top) * ih;
+    const band = iw / data.length;
+    const bw = Math.max(6, Math.min(30, band * 0.56));
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "최근 12주 주간 학습 토픽 수: " + data.map((d) => `${md(d.start)} 주 ${d.n}개`).join(", ") });
+    for (let v = step; v <= top; v += step) {
+      svg.append(s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "grid" }));
+      svg.append(s("text", { x: m.l - 6, y: y(v), class: "tick", "text-anchor": "end", "dominant-baseline": "middle" }, String(v)));
+    }
+    svg.append(s("text", { x: m.l - 6, y: base, class: "tick", "text-anchor": "end", "dominant-baseline": "middle" }, "0"));
+    data.forEach((d, i) => {
+      const cx = m.l + band * i + band / 2;
+      if (d.n > 0) {
+        const yt = y(d.n);
+        const r = Math.min(4, base - yt, bw / 2);
+        svg.append(s("path", { d: topRounded(cx - bw / 2, yt, bw, base, r), class: i === data.length - 1 ? "bar cur" : "bar" }));
+      }
+      if ((data.length - 1 - i) % 2 === 0) {
+        svg.append(s("text", { x: cx, y: H - 7, class: "tick", "text-anchor": "middle" }, i === data.length - 1 ? "이번 주" : md(d.start)));
+      }
+    });
+    svg.append(s("line", { x1: m.l, x2: W - m.r, y1: base, y2: base, class: "axis" }));
+    data.forEach((d, i) => {
+      svg.append(s("rect", { x: m.l + band * i, y: m.t, width: band, height: ih, class: "hit", "data-tip": `${md(d.start)} 주${i === data.length - 1 ? " (이번 주)" : ""} · 토픽 ${d.n}개 · ${d.days}일 학습` }));
+    });
+    box.replaceChildren(svg);
+  }
+  let ro = null, roWidth = 0;
+  function observe(box) {
+    if (!("ResizeObserver" in window)) return;
+    if (ro) ro.disconnect();
+    roWidth = box.clientWidth;
+    ro = new ResizeObserver(() => {
+      const w = box.clientWidth;
+      if (Math.abs(w - roWidth) > 2) { roWidth = w; drawWeekly(box); }
+    });
+    ro.observe(box);
+  }
+
+  /* ---------- Topics ---------- */
+  function matchFilter(t) {
+    const L = lvl(t);
+    switch (S.filter) {
+      case "unrated": return L === 0;
+      case "weak": return L === 1 || L === 2;
+      case "due": return isDue(t);
+      case "noted": return !!(t.note && String(t.note).trim());
+      default: return true;
+    }
+  }
+  function matchQuery(t) {
+    const q = S.query.trim().toLowerCase();
+    if (!q) return true;
+    const a = S.areas.get(t.area);
+    return [t.name, t.note, a && a.name, a && a.code].some((x) => x && String(x).toLowerCase().includes(q));
+  }
+  function topicRow(t) {
+    const L = lvl(t);
+    const d = due(t);
+    const locked = !S.db || S.readOnly;
+    const pips = h("div", { class: "pips", role: "group", "aria-label": `${t.name} 이해도` });
+    for (let i = 1; i <= 5; i++) {
+      pips.append(h("button", {
+        type: "button", id: `pip-${t.id}-${i}`, class: "pip" + (i <= L ? " on" : ""),
+        style: i <= L ? `background:var(--m${L})` : null,
+        "aria-label": `이해도 ${i}단계 ${LEVELS[i]}`, "aria-pressed": String(i === L),
+        "data-tip": `${i} · ${LEVELS[i]}`, disabled: locked,
+        onclick: () => setMastery(t.id, i),
+      }));
+    }
+    const when = d && d.left <= 0
+      ? h("span", { class: "pill" }, h("span", { class: "ic", "aria-hidden": "true" }, "!"), d.left === 0 ? "오늘 복습" : `${-d.left}일 지남`)
+      : h("span", { class: "when" }, relDay(t.lastReviewed));
+    return h("div", { class: "trow" },
+      h("button", { type: "button", class: "tname", id: "open-" + t.id, onclick: (e) => openTopic(t.id, e.currentTarget) },
+        h("span", { class: "t" }, t.name || "(이름 없음)"),
+        t.note && String(t.note).trim() ? h("span", { class: "note-ic" }, "노트") : null),
+      pips,
+      h("div", { class: "tmeta" }, h("span", { class: "lv" }, L ? LEVELS[L] : "미학습"), when));
+  }
+  function addRow(area) {
+    if (!S.db || S.readOnly || area.id === "_etc") return null;
+    if (S.adding !== area.id) {
+      return h("div", { class: "add-row" }, h("button", { type: "button", class: "btn ghost", id: "add-" + area.id, onclick: () => { S.adding = area.id; S.addDraft = ""; render(); const el = document.getElementById("add-input"); if (el) el.focus(); } }, "+ 토픽 추가"));
+    }
+    const endAdd = () => {
+      S.adding = null;
+      S.addDraft = "";
+      const el = document.getElementById("add-input");
+      if (el) el.blur();
+      render();
+      const b = document.getElementById("add-" + area.id);
+      if (b) b.focus();
+    };
+    const submit = async () => {
+      const name = S.addDraft.trim();
+      if (!name) return;
+      const ok = await addTopic(area.id, name.slice(0, 80));
+      if (ok) { endAdd(); toast(`'${name}' 토픽을 추가했습니다.`); }
+    };
+    const input = h("input", {
+      id: "add-input", class: "field", type: "text", maxlength: "80", placeholder: "새 토픽 이름", "aria-label": `${area.name}에 추가할 토픽 이름`,
+      oninput: (e) => { S.addDraft = e.target.value; },
+      onkeydown: (e) => {
+        if (e.isComposing) return;
+        if (e.key === "Enter") { e.preventDefault(); submit(); }
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); endAdd(); }
+      },
+      onblur: () => { if (pendingTopics) setTimeout(render, 0); },
+    });
+    input.value = S.addDraft;
+    return h("div", { class: "add-row" }, input,
+      h("button", { type: "button", class: "btn primary", onclick: submit }, "추가"),
+      h("button", { type: "button", class: "btn ghost", onclick: endAdd }, "취소"));
+  }
+  let pendingTopics = false;
+  function renderTopics() {
+    const root = $("#topic-list");
+    if (document.activeElement && document.activeElement.id === "add-input") { pendingTopics = true; return; }
+    pendingTopics = false;
+    const all = scopeTopics();
+    if (!all.length) { root.replaceChildren(emptyState()); return; }
+    const filtering = S.filter !== "all" || S.query.trim();
+    const frag = document.createDocumentFragment();
+    let shownTotal = 0;
+    for (const g of groups(all)) {
+      const shown = g.topics.filter(matchFilter).filter(matchQuery);
+      if (filtering && !shown.length) continue;
+      shownTotal += shown.length;
+      const ratedN = g.topics.filter((t) => lvl(t) > 0).length;
+      const avg = avgOf(g.topics);
+      const sec = h("section", { class: "area-sec", id: "area-" + g.area.id, "aria-label": g.area.name },
+        h("header", null,
+          h("span", { class: "tag" }, g.area.code || "—"),
+          h("h3", null, g.area.name),
+          h("span", { class: "meta" }, `${ratedN}/${g.topics.length}${ratedN ? ` · 평균 ${avg.toFixed(1)}` : ""}`)));
+      const body = h("div");
+      shown.forEach((t) => body.append(topicRow(t)));
+      if (!shown.length) body.append(h("p", { class: "hint", style: "padding:12px 16px;margin:0" }, "이 분야에는 아직 토픽이 없습니다."));
+      sec.append(body);
+      const add = addRow(g.area);
+      if (add) sec.append(add);
+      frag.append(sec);
+    }
+    if (filtering && !shownTotal) {
+      root.replaceChildren(h("div", { class: "empty" }, h("strong", null, "조건에 맞는 토픽이 없습니다"), "검색어를 바꾸거나 필터를 '전체'로 돌려 보세요."));
+      return;
+    }
+    root.replaceChildren(frag);
+    if (S.scrollTo) {
+      const el = document.getElementById(S.scrollTo);
+      S.scrollTo = null;
+      if (el) el.scrollIntoView({ block: "start" });
+    }
+  }
+
+  /* ---------- Drawer ---------- */
+  function openTopic(id, opener) {
+    S.open = id;
+    S.opener = opener ? opener.id : null;
+    S.editing = false;
+    S.draft = "";
+    S.confirmDelete = false;
+    tip.hidden = true;
+    renderDrawer();
+    const x = $("#drawer .x");
+    if (x) x.focus();
+  }
+  function closeDrawer() {
+    const back = S.opener;
+    S.open = null;
+    S.editing = false;
+    S.confirmDelete = false;
+    renderDrawer();
+    if (back) { const el = document.getElementById(back); if (el) el.focus(); }
+  }
+  function renderDrawer() {
+    const scrim = $("#scrim"), dr = $("#drawer");
+    const t = S.open ? S.topics.get(S.open) : null;
+    if (!t) {
+      if (S.open && S.gotTopics) { S.open = null; S.editing = false; }
+      scrim.hidden = true;
+      dr.hidden = true;
+      dr.replaceChildren();
+      document.body.style.overflow = "";
+      return;
+    }
+    if (S.editing && document.getElementById("note-ta") && dr.dataset.topic === t.id) return;
+    dr.dataset.topic = t.id;
+    scrim.hidden = false;
+    dr.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    const a = S.areas.get(t.area);
+    const L = lvl(t);
+    const d = due(t);
+    const locked = !S.db || S.readOnly;
+
+    const head = h("div", { class: "d-head" },
+      h("div", { class: "ttl" },
+        h("div", { class: "crumb" }, a ? h("span", { class: "tag" }, a.code) : null, a ? a.name : "기타"),
+        h("h2", { id: "d-title" }, t.name || "(이름 없음)")),
+      h("button", { type: "button", class: "x", "aria-label": "닫기", onclick: closeDrawer }, "×"));
+    dr.setAttribute("aria-labelledby", "d-title");
+
+    const grid = h("div", { class: "lvl-grid", role: "group", "aria-label": "이해도 단계" });
+    for (let i = 0; i <= 5; i++) {
+      const on = i === L;
+      grid.append(h("button", {
+        type: "button", class: "lvl", id: `lvl-${i}`, "aria-pressed": String(on), disabled: locked,
+        style: on ? `background:var(--m${i});color:var(--on-m${i})` : null,
+        onclick: () => setMastery(t.id, i),
+      }, h("span", { class: "n" }, String(i)), h("span", { class: "l" }, LEVELS[i])));
+    }
+    let metaText;
+    if (!L) metaText = "이해도를 매기면 복습 주기가 정해집니다.";
+    else if (d) metaText = `${relDay(t.lastReviewed)} · 다음 복습 ${md(d.next)} (${d.interval}일 주기)${d.left <= 0 ? " · 지금 복습할 차례" : ""}`;
+    else metaText = relDay(t.lastReviewed);
+    const reviewBtn = h("button", {
+      type: "button", class: "btn primary", id: "review-btn", disabled: locked || !L,
+      "data-tip": !L ? "먼저 이해도를 매겨 주세요" : null,
+      onclick: () => markReviewed(t.id),
+    }, "오늘 복습 완료");
+    const secLevel = h("div", { class: "d-sec" }, h("h3", null, "이해도"), grid, h("p", { class: "d-meta" }, metaText), reviewBtn);
+
+    const secNote = h("div", { class: "d-sec" });
+    const src = t.noteSource === "claude" ? "Claude 정리" : t.noteSource === "me" ? "직접 작성" : "";
+    const updated = t.noteUpdatedAt ? md(fmt(new Date(t.noteUpdatedAt))) : "";
+    if (S.editing) {
+      const ta = h("textarea", { id: "note-ta", class: "ta", "aria-label": "노트 내용", oninput: (e) => { S.draft = e.target.value; } });
+      ta.value = S.draft;
+      const save = async () => {
+        const ok = await saveNote(t.id, S.draft);
+        if (ok) { S.editing = false; renderDrawer(); toast("노트를 저장했습니다."); const b = document.getElementById("edit-note"); if (b) b.focus(); }
+      };
+      ta.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); save(); }
+        if (e.key === "Escape") { e.stopPropagation(); S.editing = false; renderDrawer(); }
+      });
+      secNote.append(h("div", { class: "row" }, h("h3", null, "노트 편집")), ta,
+        h("div", { class: "ta-actions" },
+          h("p", { class: "hint" }, "## 제목, - 목록, **강조**를 쓸 수 있습니다. Ctrl+Enter로 저장."),
+          h("div", { class: "bt" },
+            h("button", { type: "button", class: "btn ghost", onclick: () => { S.editing = false; renderDrawer(); } }, "취소"),
+            h("button", { type: "button", class: "btn primary", onclick: save }, "저장"))));
+    } else {
+      secNote.append(h("div", { class: "row" },
+        h("h3", null, "노트"),
+        h("button", {
+          type: "button", class: "btn ghost", id: "edit-note", disabled: locked,
+          onclick: () => { S.editing = true; S.draft = String(t.note || ""); renderDrawer(); const el = document.getElementById("note-ta"); if (el) el.focus(); },
+        }, t.note ? "편집" : "노트 쓰기")));
+      if (t.note && String(t.note).trim()) {
+        if (src || updated) secNote.append(h("div", { class: "note-src", style: "margin:-4px 0 10px" }, [src, updated && `${updated} 수정`].filter(Boolean).join(" · ")));
+        secNote.append(renderNote(t.note));
+      } else {
+        secNote.append(h("p", { class: "note-empty" }, "아직 노트가 없습니다. 직접 쓰거나, Claude에게 이 토픽을 질문한 뒤 \"대시보드 노트에 정리해줘\"라고 요청하세요."));
+      }
+    }
+
+    const danger = h("div", { class: "danger-zone" });
+    if (!locked) {
+      if (S.confirmDelete) {
+        danger.append(h("p", null, "이 토픽과 노트를 삭제할까요? 되돌릴 수 없습니다."),
+          h("button", { type: "button", class: "btn ghost", onclick: () => { S.confirmDelete = false; renderDrawer(); } }, "취소"),
+          h("button", { type: "button", class: "btn danger", id: "del-yes", onclick: () => deleteTopic(t.id) }, "삭제"));
+      } else {
+        danger.append(h("button", { type: "button", class: "btn ghost danger", id: "del-btn", onclick: () => { S.confirmDelete = true; renderDrawer(); const b = document.getElementById("del-yes"); if (b) b.focus(); } }, "토픽 삭제"));
+      }
+    }
+
+    dr.replaceChildren(head, h("div", { class: "d-body" }, secLevel, secNote, locked ? null : danger));
+  }
+  $("#scrim").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("#dday-pop").hidden) { closeDday(); return; }
+    if (S.open) closeDrawer();
+  });
+
+  /* ---------- D-day popover ---------- */
+  function openDday() {
+    $("#exam-name").value = (S.settings && S.settings.examName) || "";
+    $("#exam-date").value = (S.settings && S.settings.examDate) || "";
+    $("#dday-pop").hidden = false;
+    $("#dday-btn").setAttribute("aria-expanded", "true");
+    $("#exam-name").focus();
+  }
+  function closeDday() {
+    $("#dday-pop").hidden = true;
+    $("#dday-btn").setAttribute("aria-expanded", "false");
+    $("#dday-btn").focus();
+  }
+  $("#dday-btn").addEventListener("click", () => { if ($("#dday-pop").hidden) openDday(); else closeDday(); });
+  $("#dday-cancel").addEventListener("click", closeDday);
+  $("#dday-save").addEventListener("click", async () => {
+    const examName = $("#exam-name").value.trim().slice(0, 40);
+    const examDate = $("#exam-date").value;
+    if (examDate && !parseDay(examDate)) { toast("시험일을 YYYY-MM-DD 형식으로 입력해 주세요."); return; }
+    const ok = await saveSettings({ examName, examDate });
+    if (ok) { closeDday(); toast(examDate ? "시험일을 저장했습니다." : "시험일을 지웠습니다."); }
+  });
+
+  /* ---------- Navigation & controls ---------- */
+  function setView(v) {
+    if (!VIEWS.includes(v)) v = "overview";
+    if (location.hash !== "#" + v) location.hash = v;
+    else { S.view = v; render(); }
+  }
+  function fromHash() {
+    const v = location.hash.replace(/^#/, "");
+    S.view = VIEWS.includes(v) ? v : "overview";
+    render();
+  }
+  window.addEventListener("hashchange", fromHash);
+  for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setView(b.dataset.view));
+  for (const b of document.querySelectorAll("#exam-seg button")) b.addEventListener("click", () => {
+    S.exam = b.dataset.exam;
+    try { localStorage.setItem("hs-exam", S.exam); } catch (_) { /* ignore */ }
+    render();
+  });
+  for (const b of document.querySelectorAll("#filter-seg button")) b.addEventListener("click", () => { S.filter = b.dataset.filter; render(); });
+  $("#q").addEventListener("input", (e) => { S.query = e.target.value; scheduleRender(); });
+
+  /* ---------- Render loop ---------- */
+  let raf = 0;
+  function scheduleRender() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; render(); });
+  }
+  function render() {
+    const ae = document.activeElement;
+    const fid = ae && ae.id;
+    renderChrome();
+    if (S.view === "overview") renderOverview();
+    else renderTopics();
+    renderDrawer();
+    if (fid && ae !== document.activeElement) {
+      const el = document.getElementById(fid);
+      if (el && !el.disabled) el.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------- Store connection ---------- */
+  const mapDocs = (snap) => new Map(snap.docs.map((d) => [d.id, Object.assign({}, d.data(), { id: d.id })]));
+  async function connect() {
+    const c = window.claude;
+    if (!c || typeof c.use !== "function") { S.conn = "none"; render(); return; }
+    let db = null;
+    try { db = await c.use("db"); } catch (_) { db = null; }
+    if (!db) { S.conn = "none"; render(); return; }
+    S.db = db;
+
+    const slow = setTimeout(() => { if (!S.fresh && S.conn === "connecting") { S.conn = "slow"; render(); } }, 10000);
+    const markFresh = (snap) => {
+      if (snap.metadata && snap.metadata.fromCache) return;
+      S.fresh = true;
+      clearTimeout(slow);
+      if (S.conn === "connecting" || S.conn === "slow") S.conn = "ready";
+    };
+    const onErr = (e) => {
+      clearTimeout(slow);
+      if (e && e.code === "revoked") S.readOnly = true;
+      S.conn = "error";
+      render();
+    };
+    db.collection("areas").onSnapshot((snap) => { S.areas = mapDocs(snap); scheduleRender(); }, onErr);
+    db.collection("topics").onSnapshot((snap) => { S.topics = mapDocs(snap); S.gotTopics = true; markFresh(snap); scheduleRender(); }, onErr);
+    db.collection("days").onSnapshot((snap) => { S.days = mapDocs(snap); scheduleRender(); }, onErr);
+    db.doc("settings/main").onSnapshot((snap) => { S.settings = snap.exists ? (snap.data() || {}) : {}; scheduleRender(); }, onErr);
+
+    try {
+      const user = await c.use("user");
+      const w = user ? await user.can("data.write") : null;
+      if (w === false) S.readOnly = true;
+      else if (w == null) S.writeUnknown = true;
+    } catch (_) { S.writeUnknown = true; }
+    scheduleRender();
+  }
+
+  fromHash();
+  connect();
+})();
+</script>

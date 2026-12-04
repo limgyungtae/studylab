@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공정안전 스터디랩</title>
+<meta name="description" content="탱크 퍼지, 정전기 착화, 연소범위처럼 글로는 그리기 어려운 화공안전 개념을 단계별 애니메이션과 정리 노트로 공부하는 사이트입니다.">
+<meta property="og:title" content="공정안전 스터디랩">
+<meta property="og:description" content="화공안전 개념을 움직이는 그림으로 공부합니다.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2126'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fbfbf8' stroke-width='2'/%3E%3Cpath d='M2 16h5M25 16h5' stroke='%23fbfbf8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M0 16h6M26 16h6" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="16" y="19.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">PS</text></svg>
+      공정안전 스터디랩
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="./" aria-current="page">홈</a>
+      <a href="viz/">시각화</a>
+      <a href="notes/">개념 노트</a>
+      <a href="about.html">안내</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">화공안전기술사 · 산업안전지도사(화공안전) 공부 노트</p>
+      <h1>글로는 잘 그려지지 않는 공정안전을, 움직이는 그림으로</h1>
+      <p>탱크 퍼지, 정전기 착화, 연소범위처럼 문장만으로는 머릿속에 그리기 어려운 개념을 단계별 애니메이션과 정리 노트로 공부합니다. 시험 공부와 현장 교육의 참고 자료로 쓰세요.</p>
+      <div class="actions">
+        <a class="btn primary" href="viz/">시각화 보기</a>
+        <a class="btn" href="notes/">개념 노트</a>
+      </div>
+    </div>
+    <a class="art" id="hero-art" href="viz/" aria-label="최신 시각화 열기"></a>
+  </section>
+
+  <section class="section" aria-labelledby="h-new">
+    <div class="sec-h"><h2 id="h-new">최근 시각화</h2><a href="viz/">전체 보기 →</a></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="section" aria-labelledby="h-notes">
+    <div class="sec-h"><h2 id="h-notes">개념 노트</h2><a href="notes/">전체 보기 →</a></div>
+    <ul class="list">
+      <li><a href="notes/static-electricity.html"><span class="tag">EX</span><span class="t">정전기 화재·폭발의 4조건과 대책</span><span class="when">2026-12-04</span><span class="d">E = ½CV², 완화시간, 접지·본딩, 하역 유속 기준까지 한 번에 정리합니다.</span></a></li>
+      <li><a href="notes/purge-methods.html"><span class="tag">FE</span><span class="t">퍼지(불활성화) 방법 네 가지</span><span class="when">2026-12-04</span><span class="d">진공·압력·스위프·사이펀 퍼지의 원리, 계산식, 쓰는 곳을 비교합니다.</span></a></li>
+      <li><a href="notes/flammability-limits.html"><span class="tag">FE</span><span class="t">폭발범위 · 르샤틀리에 · 위험도</span><span class="when">2026-12-04</span><span class="d">혼합가스 폭발하한 계산과 폭발범위에 영향을 주는 인자를 정리합니다.</span></a></li>
+      <li><a href="notes/hazop.html"><span class="tag">RA</span><span class="t">HAZOP</span><span class="when">2026-12-04</span><span class="d">가이드워드와 공정변수로 이탈을 찾는 절차와 워크시트 예시입니다.</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>이 사이트의 내용은 학습용 참고 자료입니다. 법령과 기준은 반드시 원문을 확인하고, 실제 설비에 적용할 때는 사업장 기준과 전문가 검토를 따르세요. <a href="about.html">자세히</a></p>
+    <p>© 2026 공정안전 스터디랩</p>
+  </div>
+</footer>
+
+<script src="assets/viz-kit.js"></script>
+<script src="assets/anims/tank-purge.js"></script>
+<script src="assets/anims/static-unloading.js"></script>
+<script>
+(() => {
+  const list = Viz.list();
+  const cards = document.getElementById("cards");
+  if (!list.length) {
+    cards.append(Viz.kit.h("div", { class: "empty" }, Viz.kit.h("strong", null, "아직 시각화가 없습니다"), "곧 추가됩니다."));
+  } else {
+    for (const d of list.slice(0, 6)) cards.append(Viz.card(d, "viz/#" + d.id));
+  }
+  const first = list[0];
+  const art = document.getElementById("hero-art");
+  if (first && typeof first.poster === "function") {
+    const cv = Viz.kit.h("canvas", { width: "640", height: "360" });
+    art.append(cv);
+    art.href = "viz/#" + first.id;
+    try { first.poster(cv.getContext("2d"), 640, 360, Viz.kit.tokens()); } catch (_) { /* decorative */ }
+  } else {
+    art.hidden = true;
+  }
+})();
+</script>
+</body>
+</html>

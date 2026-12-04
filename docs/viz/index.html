@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>시각화 · 공정안전 스터디랩</title>
+<meta name="description" content="화공안전 개념을 단계별 애니메이션으로 보는 시각화 모음입니다. 재생, 일시정지, 단계 이동을 지원합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2126'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fbfbf8' stroke-width='2'/%3E%3Cpath d='M2 16h5M25 16h5' stroke='%23fbfbf8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M0 16h6M26 16h6" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="16" y="19.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600" fill="currentColor">PS</text></svg>
+      공정안전 스터디랩
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="../">홈</a>
+      <a href="./" aria-current="page">시각화</a>
+      <a href="../notes/">개념 노트</a>
+      <a href="../about.html">안내</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div id="view-list">
+    <p class="eyebrow">Visualizations</p>
+    <h1 class="page-h">시각화</h1>
+    <p class="lede">장면마다 재생, 일시정지, 단계 이동, 속도 조절을 할 수 있습니다. 분야를 골라 보세요.</p>
+    <div class="section">
+      <div class="cats" id="cats" role="group" aria-label="분야"></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+  <div id="view-play" hidden>
+    <div class="backbar">
+      <a class="btn ghost" href="./" id="back">← 시각화 목록</a>
+      <span class="tag" id="play-cat"></span>
+      <h1 id="play-title"></h1>
+      <p class="sum" id="play-sum"></p>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>애니메이션의 수치는 원리를 보여 주기 위한 대표값이나 예시값입니다. 법령과 기준은 원문을 확인하세요. <a href="../about.html">자세히</a></p>
+    <p>© 2026 공정안전 스터디랩</p>
+  </div>
+</footer>
+
+<script src="../assets/viz-kit.js"></script>
+<script src="../assets/anims/tank-purge.js"></script>
+<script src="../assets/anims/static-unloading.js"></script>
+<script>
+(() => {
+  "use strict";
+  const { h, catName } = Viz.kit;
+  let cat = "all";
+  let mounted = null;
+
+  function renderList() {
+    const all = Viz.list();
+    const counts = new Map();
+    all.forEach((d) => counts.set(d.category, (counts.get(d.category) || 0) + 1));
+    if (cat !== "all" && !counts.get(cat)) cat = "all";
+    const cats = document.getElementById("cats");
+    cats.replaceChildren(h("button", { type: "button", class: "cat", "aria-pressed": String(cat === "all"), onclick: () => { cat = "all"; renderList(); } }, "전체", h("span", { class: "n" }, String(all.length))));
+    for (const c of Viz.CATS) {
+      const n = counts.get(c.code) || 0;
+      cats.append(h("button", { type: "button", class: "cat", "aria-pressed": String(cat === c.code), disabled: !n, onclick: () => { cat = c.code; renderList(); } },
+        h("span", { class: "mono" }, c.code), c.name, h("span", { class: "n" }, String(n))));
+    }
+    const list = cat === "all" ? all : all.filter((d) => d.category === cat);
+    const cards = document.getElementById("cards");
+    cards.replaceChildren(...(list.length ? list.map((d) => Viz.card(d, "#" + d.id)) : [h("div", { class: "empty" }, h("strong", null, "이 분야의 시각화가 아직 없습니다"), "다른 분야를 골라 보세요.")]));
+  }
+
+  function close() {
+    if (mounted && typeof mounted.destroy === "function") { try { mounted.destroy(); } catch (_) { /* ignore */ } }
+    mounted = null;
+    document.getElementById("stage").replaceChildren();
+  }
+  function route() {
+    const id = location.hash.replace(/^#/, "");
+    const d = id ? Viz.get(id) : null;
+    close();
+    document.getElementById("view-list").hidden = !!d;
+    document.getElementById("view-play").hidden = !d;
+    if (!d) {
+      document.title = "시각화 · 공정안전 스터디랩";
+      renderList();
+      return;
+    }
+    document.title = `${d.title} · 공정안전 스터디랩`;
+    document.getElementById("play-cat").textContent = `${d.category} · ${catName(d.category)}`;
+    document.getElementById("play-title").textContent = d.title;
+    document.getElementById("play-sum").textContent = d.summary || "";
+    const stage = document.getElementById("stage");
+    try { mounted = d.mount(stage, Viz.kit) || null; }
+    catch (_) { stage.replaceChildren(h("div", { class: "empty" }, h("strong", null, "이 시각화를 여는 중 문제가 생겼습니다"), "페이지를 새로고침해 보세요.")); }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
